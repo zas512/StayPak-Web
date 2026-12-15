@@ -1,59 +1,14 @@
-# StaypakWeb
+# StayPak Web
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.17.
+The web app uses Next.js App Router and shadcn/ui. Run the Nest API and PostgreSQL first.
 
-## Development server
-
-To start a local development server, run:
-
-```bash
-ng serve
+```sh
+npm ci
+npm run dev
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open http://localhost:4200. Server components and server actions call the API at http://127.0.0.1:3000/api by default. Set `STAYPAK_API_URL` to change the server-side address and `PUBLIC_API_URL` if Google sign-in needs a different browser-accessible API address. Configure `FRONTEND_URL` on the API for OAuth and payment return URLs. Enable `COOKIE_SECURE=true` on HTTPS deployments.
 
-## Code scaffolding
+Run `npm run lint`, `npm run typecheck`, and `npm run build` to verify changes. Run `npm start` to serve the production build on port 4200.
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The shared navigation and footer live in `src/app/layout.tsx`. The account, hosting, authentication, and information sections have nested layouts. UI primitives are in `src/components/ui` and the generated theme tokens are in `src/app/globals.css`.
