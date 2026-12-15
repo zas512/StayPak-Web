@@ -2,7 +2,7 @@ import 'server-only';
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 import { redirect, notFound } from 'next/navigation';
-import type { User, AuthTokens } from './models/user.model';
+import type { User } from './models/user.model';
 
 export const apiBase = (process.env.STAYPAK_API_URL || 'http://127.0.0.1:3000/api').replace(
   /\/$/,
@@ -17,13 +17,19 @@ export class ApiError extends Error {
   }
 }
 export async function api<T>(path: string, method = 'GET', data?: object): Promise<T> {
-  const token = (await cookies()).get('staypak_access')?.value;
+  const jar = await cookies();
+  const cookie = jar
+    .getAll()
+    .filter((c) => ['staypak.session_token', '__Secure-staypak.session_token'].includes(c.name))
+    .map((c) => c.name + '=' + c.value)
+    .join('; ');
   const multipart = data instanceof FormData;
   const response = await fetch(apiBase + path, {
     method,
     cache: 'no-store',
     headers: {
-      ...(token ? { Authorization: 'Bearer ' + token } : {}),
+      cookie,
+      'x-staypak-client': '1',
       ...(data && !multipart ? { 'Content-Type': 'application/json' } : {}),
     },
     body: multipart ? data : JSON.stringify(data),
@@ -44,7 +50,8 @@ export async function resource<T>(path: string) {
   }
 }
 export const currentUser = cache(async () => {
-  if (!(await cookies()).has('staypak_access')) return null;
+  const jar = await cookies();
+  if (!jar.has('staypak.session_token') && !jar.has('__Secure-staypak.session_token')) return null;
   try {
     return await api<User>('/users/me');
   } catch (e) {
@@ -57,17 +64,6 @@ export async function requireUser(host = false) {
   if (!user) redirect('/auth/login');
   if (host && user.role === 'guest') redirect('/settings');
   return user;
-}
-export async function saveSession(tokens: AuthTokens) {
-  const jar = await cookies();
-  const options = {
-    httpOnly: true,
-    sameSite: 'lax' as const,
-    secure: process.env.COOKIE_SECURE === 'true',
-    path: '/',
-  };
-  jar.set('staypak_access', tokens.accessToken, { ...options, maxAge: tokens.expiresIn || 900 });
-  jar.set('staypak_refresh', tokens.refreshToken, { ...options, maxAge: 604800 });
 }
 export const money = (value: number) =>
   new Intl.NumberFormat('en-PK', {

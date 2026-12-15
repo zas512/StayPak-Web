@@ -1,3 +1,4 @@
+import {AccountSecurity} from '@/components/account-security';
 import { requireUser } from '@/lib/api';
 import { profile, removeAccount } from '@/lib/account-actions';
 import { Field } from '@/components/field';
@@ -6,7 +7,7 @@ export default async function Settings() {
   const u = await requireUser();
   return (
     <section className="panel">
-      <h1>Account settings</h1>
+      <h1>Account settings</h1><AccountSecurity/>
       <h2>Profile information</h2>
       <ActionForm action={profile.bind(null, 'details')} submit="Save profile">
         <Field label="Full name" name="fullName" defaultValue={u.fullName} required />
